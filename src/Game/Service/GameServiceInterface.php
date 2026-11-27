@@ -8,7 +8,7 @@ interface GameServiceInterface
 
     public function findGameById(string $id): mixed;
 
-    public function addPlayer(string $gameId, string $playerToken): mixed;
+    public function addPlayer(string $gameId, string $playerToken, string $nickname = ''): mixed;
 
     public function removePlayer(string $gameId, string $playerToken): mixed;
 

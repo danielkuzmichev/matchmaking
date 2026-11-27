@@ -35,9 +35,9 @@ class GameService implements GameServiceInterface
         return $this->gameRepository->find($id);
     }
 
-    public function addPlayer(string $gameId, string $playerToken): Game
+    public function addPlayer(string $gameId, string $playerToken, string $nickname = ''): Game
     {
-        return $this->gameRepository->addPlayer($gameId, $playerToken);
+        return $this->gameRepository->addPlayer($gameId, $playerToken, $nickname);
     }
 
     public function removePlayer(string $gameId, string $playerToken): Game

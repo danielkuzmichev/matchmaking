@@ -30,7 +30,7 @@ class RedisGameRepository extends RedisRepository implements GameRepositoryInter
         return $data ? Game::fromArray(json_decode($data, true)) : null;
     }
 
-    public function addPlayer(string $gameId, string $playerToken): Game
+    public function addPlayer(string $gameId, string $playerToken, string $nickname = ''): Game
     {
         $key = "game_session:$gameId";
 
@@ -55,7 +55,7 @@ class RedisGameRepository extends RedisRepository implements GameRepositoryInter
                 throw new DomainLogicalException('Game is full.');
             }
 
-            $game->setPlayerByKey($playerToken, new Player($playerToken));
+            $game->setPlayerByKey($playerToken, new Player($playerToken, nickname: $nickname));
             $this->redis->getClient()->multi();
             $this->redis->getClient()->set($key, $game->toJson());
 

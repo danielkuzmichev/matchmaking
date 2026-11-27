@@ -10,7 +10,7 @@ interface GameRepositoryInterface
 
     public function find(string $id): ?Game;
 
-    public function addPlayer(string $gameId, string $playerToken): Game;
+    public function addPlayer(string $gameId, string $playerToken, string $nickname = ''): Game;
 
     public function removePlayer(string $gameId, string $playerToken): Game;
 

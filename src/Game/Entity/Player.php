@@ -7,13 +7,19 @@ class Player
     public function __construct(
         private string $id,
         private array $words = [],
-        private float $score = 0
+        private float $score = 0,
+        private string $nickname = ''
     ) {
     }
 
     public function getId(): string
     {
         return $this->id;
+    }
+
+    public function getNickname(): string
+    {
+        return $this->nickname;
     }
 
     public function getScore(): float
@@ -58,6 +64,7 @@ class Player
     {
         return [
             'id' => $this->id,
+            'nickname' => $this->nickname,
             'words' => $this->words,
             'score' => $this->score,
         ];
@@ -72,8 +79,9 @@ class Player
     {
         return new self(
             $data['id'],
-            $data['words'],
-            $data['score'],
+            $data['words'] ?? [],
+            $data['score'] ?? 0,
+            $data['nickname'] ?? '',
         );
     }
 }

@@ -158,6 +158,10 @@ class GameSessionController extends BaseController
             'durationSeconds' => $game->getDurationSeconds(),
             'currentPlayers' => count($game->getPlayers()),
             'freeSlots' => $game->getMaxPlayers() - count($game->getPlayers()),
+            'players' => array_map(static fn ($player) => [
+                'playerToken' => $player->getId(),
+                'nickname' => $player->getNickname(),
+            ], array_values($game->getPlayers())),
         ]);
     }
 
@@ -183,18 +187,28 @@ class GameSessionController extends BaseController
     {
         $data = json_decode($request->getContent(), true);
         $playerToken = $data['playerToken'] ?? null;
+        $nickname = $data['nickname'] ?? null;
 
         if (!is_string($playerToken) || trim($playerToken) === '') {
             throw new InvalidDataException('playerToken is required.');
         }
 
-        $game = $this->gameService->addPlayer($id, $playerToken);
+        if (!is_string($nickname) || trim($nickname) === '') {
+            throw new InvalidDataException('nickname is required.');
+        }
+
+        $nickname = mb_substr(trim($nickname), 0, 24);
+        $game = $this->gameService->addPlayer($id, $playerToken, $nickname);
 
         return new JsonResponse([
             'gameId' => $game->getId(),
             'playerToken' => $playerToken,
             'currentPlayers' => count($game->getPlayers()),
             'freeSlots' => $game->getMaxPlayers() - count($game->getPlayers()),
+            'players' => array_map(static fn ($player) => [
+                'playerToken' => $player->getId(),
+                'nickname' => $player->getNickname(),
+            ], array_values($game->getPlayers())),
         ], Response::HTTP_OK);
     }
 
