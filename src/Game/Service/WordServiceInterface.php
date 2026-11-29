@@ -3,10 +3,11 @@
 namespace App\Game\Service;
 
 use App\Game\Entity\Game;
+use App\Game\Enum\Language;
 
 interface WordServiceInterface
 {
-    public function check(string $word): bool;
+    public function check(string $word, Language $language): bool;
 
     public function score(string $word, string $playerToken, Game $game): mixed;
 

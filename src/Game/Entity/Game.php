@@ -2,6 +2,8 @@
 
 namespace App\Game\Entity;
 
+use App\Game\Enum\Language;
+
 class Game
 {
     public function __construct(
@@ -10,7 +12,8 @@ class Game
         private string $summaryType,
         private int    $maxPlayers,
         private int    $durationSeconds,
-        private array  $players
+        private array  $players,
+        private Language $language = Language::RUSSIAN,
     ) {
     }
 
@@ -44,6 +47,11 @@ class Game
         return $this->durationSeconds;
     }
 
+    public function getLanguage(): Language
+    {
+        return $this->language;
+    }
+
     public function hasPlayer(string $playerToken): bool
     {
         foreach ($this->players as $player) {
@@ -63,6 +71,7 @@ class Game
             'summary_type' => $this->summaryType,
             'max_players' => $this->maxPlayers,
             'duration_seconds' => $this->durationSeconds,
+            'language' => $this->language->value,
             'players' => array_map(fn ($player) => $player->toArray(), $this->players)
         ];
     }
@@ -88,7 +97,8 @@ class Game
             $data['summary_type'],
             $data['max_players'],
             $data['duration_seconds'] ?? 60,
-            $players
+            $players,
+            Language::tryFrom((string) ($data['language'] ?? '')) ?? Language::RUSSIAN,
         );
     }
 

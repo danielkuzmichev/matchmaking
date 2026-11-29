@@ -6,6 +6,7 @@ use App\Core\Exception\DomainLogicalException;
 use App\Core\Exception\InvalidDataException;
 use App\Core\Exception\NotFoundException;
 use App\Game\Enum\GameType;
+use App\Game\Enum\Language;
 use App\Game\Service\GameServiceInterface;
 use App\Redis\RedisClientInterface;
 use Symfony\Component\HttpFoundation\JsonResponse;
@@ -35,9 +36,14 @@ class GameSessionController extends BaseController
         $gameType = $data['gameType'] ?? null;
         $maxPlayers = $data['maxPlayers'] ?? null;
         $durationSeconds = $data['durationSeconds'] ?? self::DEFAULT_TIME_SECONDS;
+        $language = $data['language'] ?? Language::RUSSIAN->value;
 
         if (!is_string($gameType) || GameType::tryFrom($gameType) === null) {
             throw new InvalidDataException('Valid gameType is required.');
+        }
+
+        if (!is_string($language) || Language::tryFrom($language) === null) {
+            throw new InvalidDataException('Valid language is required.');
         }
 
         if (!is_int($maxPlayers) || $maxPlayers <= 0) {
@@ -53,6 +59,7 @@ class GameSessionController extends BaseController
             $gameType,
             $maxPlayers,
             $durationSeconds,
+            $language,
         );
 
         return new JsonResponse([
@@ -60,6 +67,7 @@ class GameSessionController extends BaseController
             'gameType' => $game->getSummaryType(),
             'maxPlayers' => $game->getMaxPlayers(),
             'durationSeconds' => $game->getDurationSeconds(),
+            'language' => $game->getLanguage()->value,
             'currentPlayers' => 0,
             'freeSlots' => $game->getMaxPlayers(),
         ], Response::HTTP_CREATED);
@@ -136,6 +144,7 @@ class GameSessionController extends BaseController
                 'gameType' => $game->getSummaryType(),
                 'maxPlayers' => $game->getMaxPlayers(),
                 'durationSeconds' => $game->getDurationSeconds(),
+                'language' => $game->getLanguage()->value,
                 'currentPlayers' => count($game->getPlayers()),
                 'freeSlots' => $game->getMaxPlayers() - count($game->getPlayers()),
             ], $games),
@@ -156,6 +165,7 @@ class GameSessionController extends BaseController
             'gameType' => $game->getSummaryType(),
             'maxPlayers' => $game->getMaxPlayers(),
             'durationSeconds' => $game->getDurationSeconds(),
+            'language' => $game->getLanguage()->value,
             'currentPlayers' => count($game->getPlayers()),
             'freeSlots' => $game->getMaxPlayers() - count($game->getPlayers()),
             'players' => array_map(static fn ($player) => [

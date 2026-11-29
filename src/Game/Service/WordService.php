@@ -3,6 +3,7 @@
 namespace App\Game\Service;
 
 use App\Game\Entity\Game;
+use App\Game\Enum\Language;
 use App\Game\Repository\GameRepositoryInterface;
 use App\Game\Service\Scoring\SummaryService;
 use App\Game\Repository\WordRepositoryInterface;
@@ -16,14 +17,14 @@ class WordService implements WordServiceInterface
     ) {
     }
 
-    public function check(string $word): bool
+    public function check(string $word, Language $language): bool
     {
-        return $this->wordRepository->exists($word);
+        return $this->wordRepository->exists($word, $language);
     }
 
     public function score(string $word, string $playerToken, Game $game): mixed
     {
-        $wordExists = $this->check($word);
+        $wordExists = $this->check($word, $game->getLanguage());
         $scoreWord = 0;
         $message = 'not_found_word';
 
