@@ -17,6 +17,7 @@ use Symfony\Component\Routing\Attribute\Route;
 class GameSessionController extends BaseController
 {
     private const DEFAULT_TIME_SECONDS = 60;
+    private const MAX_PLAYERS = 8;
 
     public function __construct(
         private GameServiceInterface $gameService,
@@ -46,8 +47,8 @@ class GameSessionController extends BaseController
             throw new InvalidDataException('Valid language is required.');
         }
 
-        if (!is_int($maxPlayers) || $maxPlayers <= 0) {
-            throw new InvalidDataException('maxPlayers must be a positive integer.');
+        if (!is_int($maxPlayers) || $maxPlayers < 1 || $maxPlayers > self::MAX_PLAYERS) {
+            throw new InvalidDataException('maxPlayers must be an integer from 1 to 8.');
         }
 
         if (!is_int($durationSeconds) || $durationSeconds <= 0) {

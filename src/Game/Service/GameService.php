@@ -10,6 +10,8 @@ use App\Game\Repository\WordRepositoryInterface;
 
 class GameService implements GameServiceInterface
 {
+    private const MAX_PLAYERS = 8;
+
     public function __construct(
         private GameRepositoryInterface $gameRepository,
         private WordRepositoryInterface $wordRepository,
@@ -18,6 +20,10 @@ class GameService implements GameServiceInterface
 
     public function createGame(string $id, string $summaryType, int $maxPlayers, int $durationSeconds, string $language = 'ru'): Game
     {
+        if ($maxPlayers < 1 || $maxPlayers > self::MAX_PLAYERS) {
+            throw new DomainLogicalException('maxPlayers must be an integer from 1 to 8.');
+        }
+
         $selectedLanguage = Language::from($language);
         $sessionWord = $this->wordRepository->getRandomSessionWord($selectedLanguage);
         if ($sessionWord === '') {
